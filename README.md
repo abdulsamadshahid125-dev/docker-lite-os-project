@@ -43,7 +43,7 @@ System calls used: `fork`, `waitpid`, `execvp`, `unshare`, `mount`, `chroot`, `c
 ## Setup
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/abdulsamadshahid125-dev/docker-lite-os-project.git
 cd docker-lite-os-project
 chmod +x setup-rootfs.sh
 ./setup-rootfs.sh          # downloads the Alpine root filesystem into ./rootfs
@@ -87,13 +87,22 @@ sudo python3 minidocker.py run --pids 5 /bin/sh -c 'for i in 1 2 3 4 5 6 7 8; do
 # "can't fork" errors appear
 ```
 
-CPU limit (a busy loop is held at about 20% of one core):
+CPU limit (a busy loop is held at about 20% of one core). Use two terminals.
+
+Terminal 1:
 ```bash
-sudo python3 minidocker.py run --cpu 20 /bin/sh -c 'timeout 8 sh -c "while :; do :; done"' &
-sleep 3
-top -bn1 | head -12
-cat /sys/fs/cgroup/minidocker/ctr-*/cpu.stat    # nr_throttled keeps growing
+sudo python3 minidocker.py run --cpu 20 /bin/sh
+# inside the container:
+while :; do :; done &
 ```
+
+Terminal 2:
+```bash
+top -bn1 | head -12                              # %CPU of "sh" is about 20
+cat /sys/fs/cgroup/minidocker/ctr-*/cpu.stat     # nr_throttled keeps growing
+```
+
+Then type `exit` in terminal 1 to stop the container.
 
 ## Project structure
 
